@@ -21,7 +21,7 @@ From the `hw06` folder:
 
 Both scripts read the eight Wildcat Capital Clean CSVs from the `hw05` folder next to `hw06` (or from a folder passed as the first argument).
 
-## Reconciliation result
+## Part B — Reconciliation
 **90 rows, 90 match, 0 mismatches**, on the first run. Coverage: every measure at the grand total; measures 0, 1, 4, 6–10 by year; measures 1, 3, 4, 7–11 by client tier for 2024; measure 5 for December 2024. `AUM (naive SUM)` matches its pandas twin, which shows both tools make the same mistake when a balance is summed across months. Tolerance: 0.01 for currency and counts, 0.0001 for ratios, exact match for `Alpha Signal` text. The largest difference on any row was $0.0002 (on the $566bn naive SUM).
 
 ## Notes on the starting model

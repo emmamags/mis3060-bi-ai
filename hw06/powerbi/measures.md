@@ -214,4 +214,25 @@ pandas evidence (`scripts/02_design_questions.py`): in 2024 there are 27,900 sna
 ### (c) Why read `AUM-Weighted Alpha` at the last snapshot only, and why exclude suspects?
 **Last snapshot only:** `active_alpha_ytd` is **year-to-date**, so each month's value already includes all earlier months. Averaging or summing across months would mix a 1-month result (January) with a 12-month result (December). Only the last snapshot carries the full year's figure. The 2024 non-suspect simple mean moves from −0.15% in January to 0.88% in December, so the month you read changes the answer.
 
-**Excluding `is_return_suspect = 1`:** the 148 suspect rows on 1 Dec 2024 have impossible alphas (as high as 7,134%). They hold only $15.5M of AUM, but their values are extreme enough to
+**Excluding `is_return_suspect = 1`:** the 148 suspect rows on 1 Dec 2024 have impossible alphas (as high as 7,134%). They hold only $15.5M of AUM, but their values are extreme enough to  distort the result.
+
+| Calculation (1 Dec 2024) | Value |
+|---|---:|
+| AUM-weighted, suspects excluded (the measure) | **1.448%** |
+| Simple mean, same rows | 0.879% |
+| AUM-weighted, suspects **included** | 1.668% |
+| Simple mean, suspects included | 15.56% |
+
+Weighting matters because large accounts outperformed small ones (1.448% vs 0.879%). Including suspects adds 0.22 points to the weighted figure, and makes the simple mean meaningless.
+
+### (d) Organic Growth Rate by client tier, 2024
+
+| Tier | Net flows | AUM change | Organic Growth | AUM YoY % |
+|---|---:|---:|---:|---:|
+| HNW | $25.2M | $418.4M | 1.18% | 19.64% |
+| Retail | $44.2M | $85.7M | 9.87% | 19.13% |
+| UHNW | $8.1M | $1,580.6M | 0.10% | 19.59% |
+
+All three tiers grew about 19–20%, but almost none of that came from new money: **growth was driven by market returns**. Retail is the only tier where net new money is a meaningful share (9.87% organic, about half its AUM growth), while UHNW, which holds about 76% of the firm's AUM, grew almost entirely through markets (0.10% organic). In dollars, though, Retail's $44M of net flows is small next to UHNW's $1.58bn market gain.
+
+**What it does not tell you:** whether flows came from new clients or existing ones topping up; how many clients left (lost AUM is in YoY but not separated out); the actual market return earned (YoY − organic is a rough residual that also includes client departures); and profitability, since the high organic growth is in the lowest-fee-dollar tier.
