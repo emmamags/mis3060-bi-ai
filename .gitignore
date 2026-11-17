@@ -32,6 +32,7 @@ secrets.*
 !hw04/reports/*.csv
 !hw04/data/clean/*.csv
 !hw04/data/audit/*.csv
+!hw06/reports/*.csv
 *.xlsx
 *.parquet
 *.h5
