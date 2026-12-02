@@ -160,6 +160,10 @@ pandas_side = pd.DataFrame(rows, columns=["measure", "slice", "pandas_value"])
 # ------------------------------------------------------------------ compare with Power BI
 pbi = pd.read_csv(REPORTS / "powerbi_values.csv", dtype={"slice": str, "value": str})
 pbi = pbi.rename(columns={"value": "powerbi_value"})
+dups = pbi[pbi.duplicated(["measure", "slice"], keep=False)]
+if not dups.empty:
+    print("WARNING: duplicate rows in powerbi_values.csv:")
+    print(dups.to_string(index=False))
 recon = pbi.merge(pandas_side, on=["measure", "slice"], how="outer", indicator=True)
 
 missing = recon[recon["_merge"] != "both"]
@@ -195,24 +199,55 @@ if n_match < len(recon):
 print(f"Wrote {REPORTS / 'kpi_reconciliation.csv'}")
 
 # ------------------------------------------------------------------ Part D3: extract check
-# The 2024 extract rows, summed to tier and to region, must equal the pandas tier/region rows
-# above (which are the rows reconciled against Power BI).
+# The 2024 rows of data/growth_extract.csv, summed to tier, to region and to the firm, must equal
+# the pandas rows above (which are the rows reconciled against Power BI). Every expected slice
+# is checked; a missing slice is a MISMATCH, not a skip.
 ext = pd.read_csv(EXTRACT)
 ext = ext[ext["year"] == YEAR]
 ext_ok = True
+
+
+def pandas_value(measure, slice_name):
+    hit = pandas_side.loc[(pandas_side["measure"] == measure) & (pandas_side["slice"] == slice_name),
+                          "pandas_value"]
+    return hit.iloc[0] if not hit.empty else np.nan
+
+
+def check(label, extract_value, target, tol=0.05):
+    global ext_ok
+    diff = abs(extract_value - target) if pd.notna(extract_value) and pd.notna(target) else np.nan
+    ok = pd.notna(diff) and diff <= tol   # extract is rounded to cents, summed over up to 15 rows
+    ext_ok &= ok
+    ev = f"{extract_value:>18,.2f}" if pd.notna(extract_value) else f"{'MISSING':>18}"
+    print(f"  {label:<38} extract={ev}  recon={target:>18,.2f}  "
+          f"diff={diff:.4f}  {'OK' if ok else 'MISMATCH'}")
+
+
 print(f"\nExtract check ({YEAR}): growth_extract.csv summed vs kpi_reconciliation rows")
-for key in ("client_tier", "region"):
+n_expected = len(tiers) * len(regions)
+print(f"  rows for {YEAR}: {len(ext)} (expected {n_expected})")
+ext_ok &= len(ext) == n_expected
+
+for key, names in (("client_tier", tiers), ("region", regions)):
     sums = ext.groupby(key)[["net_flows", "market_change"]].sum()
-    for name, r in sums.iterrows():
+    for name in names:                                   # every expected slice, even if absent
         for col, measure in (("net_flows", "Net Flows"), ("market_change", "Market Change")):
-            target = pandas_side.loc[(pandas_side["measure"] == measure)
-                                     & (pandas_side["slice"] == f"{name} ({YEAR})"),
-                                     "pandas_value"].iloc[0]
-            diff = abs(r[col] - target)
-            ok = diff <= 0.05   # extract is rounded to cents, summed over 5 or 3 rows
-            ext_ok &= ok
-            print(f"  {measure:<14} {name:<13} extract={r[col]:>18,.2f}  "
-                  f"recon={target:>18,.2f}  diff={diff:.4f}  {'OK' if ok else 'MISMATCH'}")
+            got = sums.at[name, col] if name in sums.index else np.nan
+            check(f"{measure} {name}", got, pandas_value(measure, f"{name} ({YEAR})"))
+
+# Firm totals, including the balance columns (an equal error in both would cancel in market_change)
+firm_slice = f"Firm ({YEAR})"
+for col, measure in (("ending_aum", "Ending AUM"), ("ending_aum_ly", "Ending AUM LY"),
+                     ("net_flows", "Net Flows"), ("market_change", "Market Change")):
+    check(f"{measure} firm", ext[col].sum() if len(ext) else np.nan,
+          pandas_value(measure, firm_slice), tol=0.10)
+
+# Page 2 tier balance
+check(f"Ending AUM {PAGE2_TIER}", ext.loc[ext["client_tier"] == PAGE2_TIER, "ending_aum"].sum(),
+      pandas_value("Ending AUM", f"Page 2: {PAGE2_TIER} ({YEAR})"))
+
 print("Extract check:", "PASS" if ext_ok else "FAIL")
+if n_match < len(recon):
+    print("Note: the extract check compares with pandas; see the reconciliation mismatches above.")
 
 sys.exit(0 if (n_match == len(recon) and ext_ok) else 1)
