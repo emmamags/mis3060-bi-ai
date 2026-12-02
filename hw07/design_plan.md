@@ -48,5 +48,24 @@ In 10 seconds the reader should see whether 2024 growth came mainly from markets
 1.  **Garbled label:** in Option 3, the footnote "$86M vs UHNW's $1,581M" rendered as "86MvsUHNW's1,581M", because the plotting tool read the two dollar signs as a math formula. It was caught on review and re-saved.
 2. **Visual that breaks on other years:** a 100% stacked bar cannot show a negative part. In 2022 Market Change was −$778M, so the "shares" would fall below 0% or go over 100% if the year slicer changed. Claude offered it without flagging that limit.
 
-## 6. Formatting measure
-*To be added after building Page 1.*
+## 6. Claude-assisted formatting measure
+
+I asked Claude for a dynamic insight title for the waterfall that states the answer and updates with the year slicer. It is applied with **Format › General › Title › fx › Field value**.
+
+**Claude's draft**
+```DAX
+Title Growth Split =
+VAR yr = SELECTEDVALUE ( dim_date[year] )
+VAR mkt = DIVIDE ( [Market Change], [AUM Change] )
+RETURN
+    "Markets drove " & FORMAT ( mkt, "0%" ) & " of " & yr
+        & " AUM growth; net new money added " & FORMAT ( [Net Flows] / 1e6, "$#,0.0" ) & "M"
+```
+
+**My final DAX:** the same as the draft.
+
+**What I changed and why:**
+- I checked the output against my verified numbers: for 2024 the title reads "Markets drove 96% of 2024 AUM growth; net new money added $77.5M" ($2,007.1M ÷ $2,084.6M = 96%; net flows $77.5M).
+- I changed the measures it depends on. `Market Change` and `AUM Change` now return blank when there is no prior year. With the assignment's formula alone, 2020 showed a Market Change of $8.08bn, because a blank Ending AUM LY was treated as 0, and that wrong number would have appeared in this title.
+- Limitation: if no year (or several years) is selected, `SELECTEDVALUE` returns blank and the title loses its year, so the year slicer is set to single select.
+

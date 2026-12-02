@@ -1,7 +1,21 @@
 # HW7 — Where Did 2024 Growth Come From? A Two-Page Wildcat Dashboard
 
 ## Structure
-*(to finish in Step 11)*
+| Path | Contents |
+|---|---|
+| `design_plan.md` | Part A: audience and question, wireframes, visual choices, interaction plan, prototypes, formatting measure |
+| `design/page1_wireframe.png`, `design/page2_wireframe.png` | Hand-drawn wireframes |
+| `design/prototypes/` | Claude's three prototype charts for the flows-vs-market split |
+| `scripts/00_make_extract.py` | Builds `data/growth_extract.csv` (75 rows: year × tier × region) from the CSVs with pandas |
+| `data/growth_extract.csv`, `data/README.md` | The extract and its data dictionary (balances vs. flows, caveats) |
+| `dashboard/hw07.pbix` | Power BI report: Page 1 Growth Drivers, Page 2 Segment Detail (drill-through) |
+| `dashboard/page1.png`, `dashboard/page2.png` | Screenshots (Page 2 after drilling through on Retail) |
+| `scripts/01_reconcile_kpis.py` | Part D: reconciles 2024 KPIs with pandas and runs the extract check |
+| `reports/powerbi_values.csv`, `reports/kpi_reconciliation.csv` | Power BI values from DAX query view, and the reconciliation (28/28 match) |
+| `reports/powerbi_values_TEMPLATE.csv` | Blank template used to fill in `powerbi_values.csv` |
+| `claude/design_critique.md`, `claude/before.png`, `claude/after.png` | Part E: Claude's critique, my decisions, before/after |
+| `claude/powerbi_build_guide.md` | Claude's working notes for building the report (DAX and steps) |
+| `executive_summary.md` | Part F: executive summary and audit table |
 
 ## How to run
 From the `hw07` folder (with the `.venv` activated):
